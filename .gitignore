@@ -1,0 +1,30 @@
+# Built application files
+*.apk
+*.aar
+*.ap_
+*.aab
+reasonix.toml
+
+# Files for the ART/Dalvik VM
+*.dex
+
+# Java class files
+*.class
+
+# Generated files
+bin/
+gen/
+out/
+build/
+captures/
+.gradle/
+.kotlin/
+.reasonix/
+.idea/
+*.iml
+local.properties
+.DS_Store
+
+# Test output
+reports/
+debug.keystore
