@@ -16,6 +16,11 @@ android {
         targetSdk = 34
         versionCode = 1
         versionName = "1.0"
+
+        // Reproducible-build (recommended by F-Droid): prevent AGP from
+        // generating non-deterministic rasterized PNGs from vector drawables
+        // for legacy densities.
+        vectorDrawables.generatedDensities()
     }
 
     signingConfigs {
@@ -34,7 +39,9 @@ android {
                 getDefaultProguardFile("proguard-android-optimize.txt"),
                 "proguard-rules.pro"
             )
-            signingConfig = signingConfigs.getByName("debug")
+            // F-Droid builds from source and signs the APK itself with its own
+            // reproducible signing key, so the release APK must be left UNSIGNED.
+            // (There is intentionally no `signingConfig = ...` here.)
         }
         debug {
             signingConfig = signingConfigs.getByName("debug")

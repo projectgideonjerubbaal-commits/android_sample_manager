@@ -66,3 +66,25 @@ app/src/main/java/com/samplemanager/
 - Metadata BPM/key embedded in tag headers is read best-effort; filename heuristics
   (the dominant path in the desktop app) are fully supported.
 - No binary-minification in the release build (kept simple; safe for signing).
+
+## F-Droid / open-source distribution
+
+This project is set up for submission to the F-Droid catalog. See
+[`fdroid/README.md`](fdroid/README.md) for the full workflow.
+
+- **License:** MIT (`LICENSE`).
+- **Store listing:** fastlane metadata lives in `fastlane/metadata/android/`
+  (title, short/full description, changelog, icon, feature graphic, screenshots).
+  F-Droid pulls these automatically for the app's store page.
+- **Release builds** are intentionally **unsigned**, so F-Droid can reproducibly
+  sign them with its own key. Build with `./gradlew :app:assembleRelease` — the
+  resulting APK is unsigned and can be installed/verified locally with
+  `apksigner sign` and `apksigner verify`.
+- **Reproducible-build settings** are enabled in `app/build.gradle.kts`
+  (deterministic resources, no generated vector PNGs).
+- **Versioning for F-Droid:** when cutting a release, bump `versionCode` and
+  `versionName` in `app/build.gradle.kts`, add a matching
+  `fastlane/metadata/android/en-US/changelogs/<versionCode>.txt`, and tag the
+  release commit `v<versionName>`. F-Droid's `AutoUpdateMode: Version` +
+  `UpdateCheckMode: Tags` picks it up automatically.
+

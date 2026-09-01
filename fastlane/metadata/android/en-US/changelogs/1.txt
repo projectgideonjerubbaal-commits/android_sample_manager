@@ -1,0 +1,2 @@
+Initial release. Studio sample manager with tag/BPM/key auto-detection,
+folder browsing, filters, favorites/sets and a real-time varispeed player.

@@ -1,0 +1,43 @@
+# F-Droid build metadata for Sample Manager Pro
+#
+# THIS FILE BELONGS IN THE F-DROID DATA REPO, NOT THIS APP REPO.
+# To actually submit the app you must add this file to
+#     gitlab.com/fdroid/fdroiddata  ->  metadata/com.samplemanager.yml
+# via a merge request (see https://f-droid.org/docs/Submitting_to_F-Droid_Quick_Start_Guide/).
+# A copy is kept here only for reference / review. Keep it in sync with app/build.gradle.kts.
+
+Categories:
+  - Multimedia
+License: MIT
+AuthorName: Eno
+AuthorEmail: enorrmann@gmail.com
+SourceCode: https://github.com/enorrmann/android_sample_manager
+IssueTracker: https://github.com/enorrmann/android_sample_manager/issues
+
+AutoName: Sample Manager Pro
+Summary: Audio sample library manager for music producers
+Description: |
+  A native Kotlin + Jetpack Compose sample library manager for producers.
+  It auto-tags samples (kick, snare, 808, vocal, ...), detects BPM and musical
+  key / Camelot wheel from names and metadata, classifies loops vs one-shots,
+  and provides smart views, folder browsing, filters, favorites and sets.
+  Includes a low-latency player deck with varispeed pitch/transpose, speed,
+  reverse and beat-synced loop regions. Samples are read through the Android
+  Storage Access Framework, so no network and no storage permissions beyond the
+  user-chosen document trees are required.
+
+RepoType: git
+Repo: https://github.com/enorrmann/android_sample_manager.git
+
+Builds:
+  - versionName: '1.0'
+    versionCode: 1
+    commit: v1.0
+    subdir: app
+    gradle:
+      - yes
+
+AutoUpdateMode: Version
+UpdateCheckMode: Tags
+CurrentVersion: '1.0'
+CurrentVersionCode: 1

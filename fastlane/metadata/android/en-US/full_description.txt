@@ -1,0 +1,34 @@
+A native Kotlin + Jetpack Compose sample manager for music producers.
+
+Organize, tag, browse and audition your sample library with studio-grade
+tools — without ever leaving the app.
+
+Audio intelligence
+- Automatic tag inference from file and folder names (Kick, Snare, 808, Vocal, ...)
+- BPM detection from names and metadata
+- Musical key & Camelot-wheel detection (C Maj, F# Min, 8A, ...)
+- Loop / One-Shot classification and high-level category detection
+  (Drums, Bass/808, Synth, Vocals, Keys, Guitars, Percussion, FX)
+
+Library & navigation
+- Smart views: All Samples, Favorites, Loops, One-Shots, Recently Added
+- Folder tree (via the Storage Access Framework picker) and multi-dimensional
+  filters (Category, Type, Key, BPM range, tags, search) with six sort options
+- Sets & playlists, per-sample and batch tagging, batch favorite, multi-select
+- Persistent search index and metadata cache (Room / SQLite)
+
+Studio player deck
+- Real-time varispeed pitching/transpose (-12 … +12 semitones) and speed (½, 1, 2×)
+- Reverse audition and gapless, beat-synced loop region with Auto-Fit,
+  bar/beat presets and halve/double
+- Live waveform with loop region + playhead, peak normalization and volume/mute
+- Custom low-latency AudioTrack PCM engine and WAV parser
+
+OS integration
+- Pick sample folders through the Android document picker
+- "Show in folder" opens the documents UI on the tree root
+- "Copy path" puts the sample URI (or custom text) on the clipboard
+- Share samples out to other apps
+
+Free, open source and privacy friendly — no ads, no trackers, no network
+access required. Your sample collection never leaves your device.
