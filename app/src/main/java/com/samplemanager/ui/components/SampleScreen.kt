@@ -32,6 +32,7 @@ import androidx.compose.material.icons.filled.Pause
 import androidx.compose.material.icons.filled.PlayArrow
 import androidx.compose.material.icons.filled.PlaylistAdd
 import androidx.compose.material.icons.filled.Share
+import androidx.compose.material.icons.filled.Sort
 import androidx.compose.material.icons.filled.Star
 import androidx.compose.material.icons.filled.Tag
 import androidx.compose.material3.DropdownMenu
@@ -129,31 +130,77 @@ fun SampleScreen(vm: MainViewModel, modifier: Modifier, onOpenDrawer: () -> Unit
 
 @Composable
 private fun Header(vm: MainViewModel) {
+    var sortMenuExpanded by remember { mutableStateOf(false) }
+    val selectedSortLabel = when (vm.sortOption) {
+        SortOption.NAME -> "Name"
+        SortOption.BPM -> "BPM"
+        SortOption.KEY -> "Musical key"
+        SortOption.DURATION -> "Duration"
+        SortOption.SIZE -> "File size"
+        SortOption.CREATED_AT -> "Date added"
+    }
+
     Row(
-        Modifier.fillMaxWidth().background(Studio.bgSidebar).padding(horizontal = 8.dp, vertical = 8.dp),
+        Modifier.fillMaxWidth().background(Studio.bgSidebar).padding(horizontal = 10.dp, vertical = 7.dp),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.SpaceBetween
     ) {
-        SortableHeader("Name", SortOption.NAME, vm)
-        SortableHeader("BPM", SortOption.BPM, vm)
-        SortableHeader("Key", SortOption.KEY, vm)
-        SortableHeader("Len", SortOption.DURATION, vm)
-    }
-}
+        Box {
+            Row(
+                Modifier
+                    .background(Studio.bgCard, RoundedCornerShape(6.dp))
+                    .clickable { sortMenuExpanded = true }
+                    .padding(horizontal = 10.dp, vertical = 7.dp),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(7.dp)
+            ) {
+                Icon(Icons.Default.Sort, null, tint = Studio.primary, modifier = Modifier.size(16.dp))
+                Text("Sort: $selectedSortLabel", color = Studio.textPrimary, fontSize = 12.sp, fontWeight = FontWeight.SemiBold)
+            }
+            DropdownMenu(expanded = sortMenuExpanded, onDismissRequest = { sortMenuExpanded = false }) {
+                listOf(
+                    SortOption.NAME to "Name",
+                    SortOption.BPM to "BPM",
+                    SortOption.KEY to "Musical key",
+                    SortOption.DURATION to "Duration",
+                    SortOption.SIZE to "File size",
+                    SortOption.CREATED_AT to "Date added"
+                ).forEach { (option, label) ->
+                    DropdownMenuItem(
+                        text = {
+                            Text(
+                                if (vm.sortOption == option) "✓  $label" else label,
+                                color = if (vm.sortOption == option) Studio.primary else Studio.textPrimary
+                            )
+                        },
+                        onClick = {
+                            vm.setSort(option)
+                            sortMenuExpanded = false
+                        }
+                    )
+                }
+            }
+        }
 
-@Composable
-private fun SortableHeader(label: String, option: SortOption, vm: MainViewModel) {
-    val sel = vm.sortOption == option
-    Row(
-        Modifier.padding(horizontal = 6.dp).clickable { vm.setSort(option) },
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(2.dp)
-    ) {
-        Text(label, color = Studio.textMuted, fontSize = 11.sp, fontWeight = FontWeight.Bold)
-        if (sel) {
+        Row(
+            Modifier
+                .background(Studio.bgCard, RoundedCornerShape(6.dp))
+                .clickable { vm.toggleSortDirection() }
+                .padding(horizontal = 10.dp, vertical = 7.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(5.dp)
+        ) {
             Icon(
                 if (vm.sortDirection.name == "ASC") Icons.Default.ArrowUpward else Icons.Default.ArrowDownward,
-                null, tint = Studio.primary, modifier = Modifier.size(11.dp)
+                null,
+                tint = Studio.primary,
+                modifier = Modifier.size(15.dp)
+            )
+            Text(
+                if (vm.sortDirection.name == "ASC") "Ascending" else "Descending",
+                color = Studio.textSecondary,
+                fontSize = 11.sp,
+                fontWeight = FontWeight.Medium
             )
         }
     }
