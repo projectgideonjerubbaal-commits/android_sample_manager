@@ -144,51 +144,56 @@ fun PlayerBar(vm: MainViewModel, modifier: Modifier = Modifier) {
             }
         }
 
-        // Bottom controls — transport, pitch, speed (horizontally scrollable on narrow screens)
+        // Unified transport row — larger touch targets, including Reverse and Loop.
         Row(
             Modifier
                 .fillMaxWidth()
                 .horizontalScroll(rememberScrollState())
                 .padding(horizontal = 12.dp, vertical = 6.dp),
             verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(8.dp)
+            horizontalArrangement = Arrangement.spacedBy(10.dp)
         ) {
-            Icon(Icons.Filled.SkipPrevious, null, tint = Studio.textSecondary, modifier = Modifier.size(22.dp).clickable { vm.playPrev() })
+            Icon(Icons.Filled.SkipPrevious, null, tint = Studio.textSecondary, modifier = Modifier.size(28.dp).clickable { vm.playPrev() })
             Box(
-                Modifier.size(38.dp).background(Studio.primary, RoundedCornerShape(19.dp)).clickable { vm.togglePlayPause() },
+                Modifier.size(46.dp).background(Studio.primary, RoundedCornerShape(23.dp)).clickable { vm.togglePlayPause() },
                 contentAlignment = Alignment.Center
             ) {
-                Icon(if (playing) Icons.Default.Pause else Icons.Default.PlayArrow, null, tint = Color.Black, modifier = Modifier.size(22.dp))
+                Icon(if (playing) Icons.Default.Pause else Icons.Default.PlayArrow, null, tint = Color.Black, modifier = Modifier.size(28.dp))
             }
-            Icon(Icons.Filled.SkipNext, null, tint = Studio.textSecondary, modifier = Modifier.size(22.dp).clickable { vm.playNext() })
-            Text(Formats.time(time), color = Studio.primaryLight, fontSize = 11.sp, fontFamily = FontFamily.Monospace, fontWeight = FontWeight.SemiBold)
-            Spacer(Modifier.width(2.dp))
+            Icon(Icons.Filled.SkipNext, null, tint = Studio.textSecondary, modifier = Modifier.size(28.dp).clickable { vm.playNext() })
+            Text(Formats.time(time), color = Studio.primaryLight, fontSize = 13.sp, fontFamily = FontFamily.Monospace, fontWeight = FontWeight.SemiBold)
             // Pitch
-            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(2.dp)) {
-                Icon(Icons.Default.Bolt, null, tint = Studio.textMuted, modifier = Modifier.size(14.dp))
-                Text("${pitchLabel(pitch)}st", color = if (pitch == 0) Studio.textSecondary else Studio.primaryLight, fontSize = 12.sp, fontFamily = FontFamily.Monospace, fontWeight = FontWeight.SemiBold)
+            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(3.dp)) {
+                Icon(Icons.Default.Bolt, null, tint = Studio.textMuted, modifier = Modifier.size(17.dp))
+                Text("${pitchLabel(pitch)}st", color = if (pitch == 0) Studio.textSecondary else Studio.primaryLight, fontSize = 13.sp, fontFamily = FontFamily.Monospace, fontWeight = FontWeight.SemiBold)
             }
-            Icon(Icons.Default.ChevronLeft, "Pitch down", tint = Studio.textSecondary, modifier = Modifier.size(18.dp).clickable { vm.setPitch(pitch - 1) })
-            Icon(Icons.Default.ChevronRight, "Pitch up", tint = Studio.textSecondary, modifier = Modifier.size(18.dp).clickable { vm.setPitch(pitch + 1) })
-            // speed
-            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(2.dp)) {
+            Icon(Icons.Default.ChevronLeft, "Pitch down", tint = Studio.textSecondary, modifier = Modifier.size(24.dp).clickable { vm.setPitch(pitch - 1) })
+            Icon(Icons.Default.ChevronRight, "Pitch up", tint = Studio.textSecondary, modifier = Modifier.size(24.dp).clickable { vm.setPitch(pitch + 1) })
+            // Speed
+            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(4.dp)) {
                 SpeedBtn("½x", 0.5f, speed) { vm.setSpeed(0.5f) }
                 SpeedBtn("1x", 1.0f, speed) { vm.setSpeed(1.0f) }
                 SpeedBtn("2x", 2.0f, speed) { vm.setSpeed(2.0f) }
             }
-        }
-        // Mode toggles — kept on their own row so they are never crowded off a narrow screen
-        Row(
-            Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 2.dp),
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(8.dp)
-        ) {
-            Icon(Icons.Default.Repeat, "Reverse", tint = if (isReversed) Studio.cyan else Studio.textSecondary, modifier = Modifier.size(18.dp).clickable { vm.setReversed(!isReversed) })
-            Text("Reverse", color = if (isReversed) Studio.cyan else Studio.textSecondary, fontSize = 11.sp, fontWeight = FontWeight.Medium)
-            // Loop toggle
-            Icon(Icons.Default.Repeat, "Loop", tint = if (isLooping) Studio.emerald else Studio.textMuted, modifier = Modifier.size(18.dp).clickable { vm.setLooping(!isLooping) })
-            Text("Loop", color = if (isLooping) Studio.emerald else Studio.textSecondary, fontSize = 11.sp, fontWeight = FontWeight.Medium)
-            Spacer(Modifier.weight(1f))
+            // Reverse and Loop are full, labelled touch targets on the same row.
+            Row(
+                Modifier.height(38.dp).background(if (isReversed) Studio.cyan.copy(alpha = 0.16f) else Studio.bgSurface, RoundedCornerShape(6.dp))
+                    .clickable { vm.setReversed(!isReversed) }.padding(horizontal = 10.dp),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(5.dp)
+            ) {
+                Icon(Icons.Default.Repeat, "Reverse", tint = if (isReversed) Studio.cyan else Studio.textSecondary, modifier = Modifier.size(20.dp))
+                Text("Reverse", color = if (isReversed) Studio.cyan else Studio.textSecondary, fontSize = 12.sp, fontWeight = FontWeight.Medium)
+            }
+            Row(
+                Modifier.height(38.dp).background(if (isLooping) Studio.emerald.copy(alpha = 0.16f) else Studio.bgSurface, RoundedCornerShape(6.dp))
+                    .clickable { vm.setLooping(!isLooping) }.padding(horizontal = 10.dp),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(5.dp)
+            ) {
+                Icon(Icons.Default.Repeat, "Loop", tint = if (isLooping) Studio.emerald else Studio.textSecondary, modifier = Modifier.size(20.dp))
+                Text("Loop", color = if (isLooping) Studio.emerald else Studio.textSecondary, fontSize = 12.sp, fontWeight = FontWeight.Medium)
+            }
         }
         // volume slider
         Slider(
