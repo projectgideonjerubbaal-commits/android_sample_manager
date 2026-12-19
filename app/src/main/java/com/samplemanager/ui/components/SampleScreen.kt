@@ -101,8 +101,8 @@ fun SampleScreen(vm: MainViewModel, modifier: Modifier, onOpenDrawer: () -> Unit
                             },
                             onStar = { vm.toggleFavorite(sample.path) },
                             onTag = { taggingSample = sample },
-                            onShare = { vm.startShare(sample.path) },
-                            onLocate = { vm.setFolder(sample.folder) }
+                            onShare = { vm.startShare(sample.path, sample.name) },
+                            onLocate = { vm.showInFolder(sample.path) }
                         )
                     }
                 }
