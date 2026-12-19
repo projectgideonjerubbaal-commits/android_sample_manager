@@ -63,7 +63,8 @@ fun FilterBar(vm: MainViewModel) {
     val tags by vm.allTags.collectAsState()
     val filtered by vm.filteredSamples.collectAsState()
     val all by vm.samples.collectAsState()
-    val query = vm.searchQuery
+    val filterState by vm.filterStateFlow.collectAsState()
+    val query = filterState.search
     var showFilter by remember { mutableStateOf(false) }
     var showSort by remember { mutableStateOf(false) }
     val cat = vm.selectedCategory
