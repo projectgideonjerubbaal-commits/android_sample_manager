@@ -176,13 +176,17 @@ private fun SampleRow(
         // Name
         Column(Modifier.weight(1f)) {
             Text(sample.name, color = if (isCurrent) Studio.primaryLight else Studio.textPrimary, fontSize = 13.sp, fontWeight = if (isCurrent) FontWeight.Bold else FontWeight.Medium, maxLines = 1, overflow = TextOverflow.Ellipsis)
-            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(4.dp)) {
-                if (sample.sampleType != SampleType.UNKNOWN) {
-                    TypeBadge(sample.sampleType)
-                }
+            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(5.dp)) {
+                if (sample.sampleType != SampleType.UNKNOWN) TypeBadge(sample.sampleType)
                 sample.category?.let { cat ->
                     if (cat != "Other") Text(cat, color = Studio.textDim, fontSize = 10.sp)
                 }
+                Text(formatDuration(sample.duration), color = Studio.textMuted, fontSize = 10.sp)
+                Text(sample.format.uppercase(), color = Studio.textMuted, fontSize = 10.sp)
+                Text("${sample.sampleRate / 1000} kHz", color = Studio.textMuted, fontSize = 10.sp)
+                Text("${sample.bitDepth}-bit", color = Studio.textMuted, fontSize = 10.sp)
+                Text(if (sample.channels == 1) "Mono" else if (sample.channels == 2) "Stereo" else "${sample.channels} ch", color = Studio.textMuted, fontSize = 10.sp)
+                Text(formatFileSize(sample.fileSize), color = Studio.textMuted, fontSize = 10.sp)
             }
         }
         // BPM
@@ -196,6 +200,22 @@ private fun SampleRow(
         Icon(Icons.Default.Share, null, tint = Studio.textMuted, modifier = Modifier.size(16.dp).clickable(onClick = onShare))
         Icon(Icons.Default.FolderOpen, null, tint = Studio.textMuted, modifier = Modifier.size(16.dp).clickable(onClick = onLocate))
     }
+}
+
+private fun formatDuration(seconds: Double): String {
+    if (!seconds.isFinite() || seconds <= 0.0) return "--:--"
+    val totalMillis = (seconds * 1000).toLong()
+    val minutes = totalMillis / 60000
+    val secs = (totalMillis % 60000) / 1000
+    val millis = (totalMillis % 1000) / 100
+    return if (minutes > 0) "$minutes:${secs.toString().padStart(2, '0')}.$millis" else "$secs.$millis s"
+}
+
+private fun formatFileSize(bytes: Long): String = when {
+    bytes <= 0L -> "Size n/a"
+    bytes >= 1_000_000L -> String.format(java.util.Locale.US, "%.1f MB", bytes / 1_000_000.0)
+    bytes >= 1_000L -> String.format(java.util.Locale.US, "%.0f KB", bytes / 1_000.0)
+    else -> "$bytes B"
 }
 
 @Composable
