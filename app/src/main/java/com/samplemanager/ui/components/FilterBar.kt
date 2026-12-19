@@ -6,6 +6,7 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -55,6 +56,7 @@ val CATEGORIES = listOf(
     Cat("Percussion", "Percussion", Color(0xFFF97316)),
 )
 
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 fun FilterBar(vm: MainViewModel) {
     val keys by vm.allKeys.collectAsState()
