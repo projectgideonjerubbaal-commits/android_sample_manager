@@ -127,6 +127,7 @@ fun SampleScreen(vm: MainViewModel, modifier: Modifier, onOpenDrawer: () -> Unit
     }
 }
 
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun SampleRow(
     sample: Sample,
@@ -176,7 +177,11 @@ private fun SampleRow(
         // Name
         Column(Modifier.weight(1f)) {
             Text(sample.name, color = if (isCurrent) Studio.primaryLight else Studio.textPrimary, fontSize = 13.sp, fontWeight = if (isCurrent) FontWeight.Bold else FontWeight.Medium, maxLines = 1, overflow = TextOverflow.Ellipsis)
-            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(5.dp)) {
+            FlowRow(
+                verticalArrangement = Arrangement.spacedBy(2.dp),
+                horizontalArrangement = Arrangement.spacedBy(5.dp),
+                maxLines = 2
+            ) {
                 if (sample.sampleType != SampleType.UNKNOWN) TypeBadge(sample.sampleType)
                 sample.category?.let { cat ->
                     if (cat != "Other") Text(cat, color = Studio.textDim, fontSize = 10.sp)
