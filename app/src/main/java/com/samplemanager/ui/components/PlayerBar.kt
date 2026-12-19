@@ -28,7 +28,6 @@ import androidx.compose.material.icons.filled.FolderOpen
 import androidx.compose.material.icons.filled.Pause
 import androidx.compose.material.icons.filled.PlayArrow
 import androidx.compose.material.icons.filled.Repeat
-import androidx.compose.material.icons.filled.Tune
 import androidx.compose.material.icons.filled.Star
 import androidx.compose.material.icons.filled.VolumeOff
 import androidx.compose.material.icons.filled.VolumeUp
@@ -88,7 +87,6 @@ fun PlayerBar(vm: MainViewModel, modifier: Modifier = Modifier) {
     val isFav = favs.contains(s.path)
     val effBpm = bpmOverride ?: s.bpm ?: 120
     val playerPeaks = peaks[s.path]
-    var showWaveDetail by remember { mutableStateOf(false) }
 
     Column(modifier.fillMaxWidth().background(Studio.bgCard)) {
         // Top metadata bar
@@ -110,7 +108,7 @@ fun PlayerBar(vm: MainViewModel, modifier: Modifier = Modifier) {
 
         // Waveform
         Row(
-            Modifier.fillMaxWidth().height(52.dp).clickable { showWaveDetail = !showWaveDetail }.padding(horizontal = 12.dp),
+            Modifier.fillMaxWidth().height(52.dp).padding(horizontal = 12.dp),
             verticalAlignment = Alignment.CenterVertically
         ) {
             Waveform(
@@ -133,7 +131,6 @@ fun PlayerBar(vm: MainViewModel, modifier: Modifier = Modifier) {
                 AutoFitButton(vm, effBpm) { vm.snapLoopToBeats(null) }
                 Spacer(Modifier.weight(1f))
                 Text("${beatEstimate(vm)} bts", color = if (isBeatSync) Studio.cyan else Studio.textMuted, fontSize = 10.sp, fontFamily = FontFamily.Monospace)
-                Icon(Icons.Default.Tune, null, tint = Studio.textMuted, modifier = Modifier.size(14.dp).clickable { showWaveDetail = !showWaveDetail })
             }
             // presets
             Row(Modifier.fillMaxWidth().padding(vertical = 2.dp), horizontalArrangement = Arrangement.spacedBy(4.dp), verticalAlignment = Alignment.CenterVertically) {
@@ -200,11 +197,6 @@ fun PlayerBar(vm: MainViewModel, modifier: Modifier = Modifier) {
             modifier = Modifier.fillMaxWidth().height(20.dp),
             valueRange = 0f..1f
         )
-    }
-
-    // Wave detail dialog (expand for a larger waveform + region editing)
-    if (showWaveDetail) {
-        WaveDetailDialog(vm, current = s, onDismiss = { showWaveDetail = false })
     }
 }
 
@@ -312,45 +304,4 @@ private fun Waveform(peaks: FloatArray, progress: Float, loopStart: Float, loopE
         // playhead
         drawRect(Color(0xFF22D3EE), topLeft = Offset(progress * w - 1f, 0f), size = Size(2f, h))
     }
-}
-
-@Composable
-private fun WaveDetailDialog(vm: MainViewModel, current: Sample, onDismiss: () -> Unit) {
-    val peaks by vm.peaks.collectAsState()
-    val time by vm.audioTime.collectAsState()
-    val duration by vm.audioDuration.collectAsState()
-    val isLooping by vm.isLoopingState.collectAsState()
-    val isBeatSync by vm.isBeatSyncState.collectAsState()
-    val loopStart by vm.loopStartState.collectAsState()
-    val loopEnd by vm.loopEndState.collectAsState()
-    val p = peaks[current.path] ?: EMPTY_PEAKS
-    androidx.compose.material3.AlertDialog(
-        onDismissRequest = onDismiss,
-        title = { Text("Sample Editor", color = Studio.textPrimary, fontSize = 16.sp) },
-        text = {
-            Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                Box(Modifier.fillMaxWidth().height(120.dp).background(Studio.bgSurface, RoundedCornerShape(6.dp)).padding(8.dp)) {
-                    Waveform(
-                        peaks = p,
-                        progress = if (duration > 0) (time / duration).toFloat().coerceIn(0f, 1f) else 0f,
-                        loopStart = (loopStart / duration).toFloat().coerceIn(0f, 1f),
-                        loopEnd = if (duration > 0) (loopEnd / duration).toFloat().coerceIn(0f, 1f) else 1f,
-                        looping = isLooping,
-                        beatSync = isBeatSync,
-                        modifier = Modifier.fillMaxWidth()
-                    ) { frac -> vm.seek(frac * duration) }
-                }
-                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-                    Text(Formats.time(time), color = Studio.textSecondary, fontSize = 11.sp, fontFamily = FontFamily.Monospace)
-                    Text(Formats.time(duration), color = Studio.textSecondary, fontSize = 11.sp, fontFamily = FontFamily.Monospace)
-                }
-                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    Text("Loop:", color = Studio.textMuted, fontSize = 12.sp)
-                    androidx.compose.material3.Switch(checked = isLooping, onCheckedChange = { vm.setLooping(it) })
-                    Text("Drag region / use presets", color = Studio.textDim, fontSize = 11.sp)
-                }
-            }
-        },
-        confirmButton = { androidx.compose.material3.TextButton(onClick = onDismiss) { Text("Close", color = Studio.primaryLight) } }
-    )
 }
