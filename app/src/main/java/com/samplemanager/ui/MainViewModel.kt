@@ -59,6 +59,7 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
 
     // Filters & sort (single immutable object)
     private val _filter = MutableStateFlow(FilterState())
+    val filterStateFlow: StateFlow<FilterState> = _filter
 
     // Selection & playback
     private val _selectedPaths = MutableStateFlow<Set<String>>(emptySet())
