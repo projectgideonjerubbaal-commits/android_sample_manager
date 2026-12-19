@@ -455,12 +455,27 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
 
     // ---------- OS integrations ----------
     fun showInFolder(path: String) {
-        // SAF: launch DocumentsUI at the tree root.
-        val treeUri = _folders.value.firstOrNull { path.startsWith(it.path) }?.let { Uri.parse(it.uri) }
+        // Open the actual parent directory in the document provider, not merely the library filter.
+        val sampleUri = Uri.parse(path)
+        val treeUri = _folders.value
+            .mapNotNull { runCatching { Uri.parse(it.uri) }.getOrNull() }
+            .firstOrNull { tree ->
+                tree.authority == sampleUri.authority &&
+                    runCatching { DocumentsContract.getTreeDocumentId(tree) }.getOrNull()?.let { rootId ->
+                        runCatching { DocumentsContract.getDocumentId(sampleUri) }.getOrNull()
+                            ?.let { it == rootId || it.startsWith("$rootId/") } == true
+                    } == true
+            } ?: return
+
+        val rootId = runCatching { DocumentsContract.getTreeDocumentId(treeUri) }.getOrNull() ?: return
+        val documentId = runCatching { DocumentsContract.getDocumentId(sampleUri) }.getOrNull() ?: return
+        val parentId = documentId.substringBeforeLast('/', rootId).ifBlank { rootId }
+        if (parentId != rootId && !parentId.startsWith("$rootId/")) return
+
+        val folderUri = DocumentsContract.buildDocumentUriUsingTree(treeUri, parentId)
         val intent = Intent(Intent.ACTION_VIEW).apply {
-            addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
-            if (treeUri != null) { setData(DocumentsContract.buildDocumentUriUsingTree(treeUri, DocumentsContract.getTreeDocumentId(treeUri))) }
-            else type = "*/*"
+            setDataAndType(folderUri, DocumentsContract.Document.MIME_TYPE_DIR)
+            addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION or Intent.FLAG_GRANT_WRITE_URI_PERMISSION or Intent.FLAG_ACTIVITY_NEW_TASK)
         }
         runCatching { appContext.startActivity(intent) }
     }
@@ -473,15 +488,18 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
     }
 
     /** Android analog of "Drag to DAW / OS": share the sample file out. */
-    fun startShare(path: String, mime: String? = null) {
+    fun startShare(path: String, fileName: String? = null, mime: String? = null) {
         viewModelScope.launch {
-            val dir = appContext.cacheDir
             val src = SafHelper.openStream(appContext, path) ?: return@launch
-            val rawName = Uri.parse(path).lastPathSegment?.substringAfterLast(':')?.substringAfterLast('/') ?: "sample.wav"
-            val file = File(dir, "shared/$rawName")
-            file.parentFile?.mkdirs()
-            file.outputStream().use { src.copyTo(it) }
-            val uri = FileProvider.getUriForFile(appContext, appContext.packageName + ".fileprovider", file)
+            val safeName = (fileName ?: Uri.parse(path).lastPathSegment ?: "sample")
+                .substringAfterLast('/')
+                .replace(Regex("[^A-Za-z0-9._ -]"), "_")
+                .ifBlank { "sample" }
+            val sharedDir = File(appContext.cacheDir, "shared")
+            sharedDir.mkdirs()
+            val file = File(sharedDir, safeName)
+            src.use { input -> file.outputStream().use { output -> input.copyTo(output) } }
+            val contentUri = FileProvider.getUriForFile(appContext, appContext.packageName + ".fileprovider", file)
             val ext = file.extension.lowercase()
             val effectiveMime = mime ?: when (ext) {
                 "wav" -> "audio/wav"
@@ -492,12 +510,16 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
                 "aif", "aiff" -> "audio/x-aiff"
                 else -> "audio/*"
             }
-            val intent = Intent(Intent.ACTION_SEND).apply {
+            val sendIntent = Intent(Intent.ACTION_SEND).apply {
                 type = effectiveMime
-                putExtra(Intent.EXTRA_STREAM, uri)
+                putExtra(Intent.EXTRA_STREAM, contentUri)
+                clipData = ClipData.newUri(appContext.contentResolver, safeName, contentUri)
                 addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
             }
-            runCatching { appContext.startActivity(Intent.createChooser(intent, "Share sample")) }
+            val chooser = Intent.createChooser(sendIntent, "Share sample").apply {
+                addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_GRANT_READ_URI_PERMISSION)
+            }
+            runCatching { appContext.startActivity(chooser) }
         }
     }
 
